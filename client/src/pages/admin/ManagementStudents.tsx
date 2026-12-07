@@ -220,7 +220,7 @@ export default function ManagementStudents() {
           then Filters and Columns half each — they used to run off the edge. */}
       <div className="flex flex-wrap gap-2 items-center">
         <div className="flex gap-2 w-full md:w-auto">
-          <input className="input flex-1 min-w-0 md:flex-none md:w-80" placeholder="Search name / form no…" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
+          <input className="input flex-1 min-w-0 md:flex-none md:w-80" placeholder="Search name, form no or mobile number…" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
           <button className="md:hidden btn-primary shrink-0 whitespace-nowrap" onClick={() => setDrawer(true)}>+ Add</button>
         </div>
         <div className="flex gap-1 rounded-lg p-0.5 w-full sm:w-auto" style={{ background: 'var(--color-card-alt)' }}>

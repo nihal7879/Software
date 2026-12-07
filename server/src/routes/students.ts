@@ -9,6 +9,7 @@ import { usernameProblem, passwordProblem } from '../utils/credentials';
 import { clientIp, deviceInfo, getReqCtx } from '../utils/reqContext';
 import { claimFormNo, formNoOrder } from '../utils/formNo';
 import { today } from '../utils/dates';
+import { studentPhoneClause } from '../utils/phone';
 
 const router = Router();
 router.use(requireAuth);
@@ -81,9 +82,16 @@ router.get(
     const where: string[] = ['is_deleted = FALSE'];
     const params: any[] = [];
     if (search) {
-      where.push('(full_name LIKE ? OR form_no LIKE ? OR email LIKE ? OR parent_mobile LIKE ? OR student_mobile LIKE ? OR extra_mobile LIKE ? OR father_name LIKE ? OR mother_name LIKE ? OR year_grade LIKE ?)');
+      // The text fields match as typed. The numbers cannot: the same mobile is
+      // on file as "971 50 123 4567", "+971501234567" and "0501234567", so
+      // both sides are reduced to the national digits first (utils/phone).
+      // Without that, a search for a number the office is reading off a phone
+      // found nothing and looked like a broken filter.
+      const phone = studentPhoneClause(search);
+      const text = ['full_name', 'form_no', 'email', 'father_name', 'mother_name', 'year_grade'];
+      where.push(`(${text.map((c) => `${c} LIKE ?`).join(' OR ')}${phone ? ` OR ${phone.sql}` : ''})`);
       const like = `%${search}%`;
-      params.push(like, like, like, like, like, like, like, like, like);
+      params.push(...text.map(() => like), ...(phone ? phone.params : []));
     }
     if (status) { where.push('status = ?'); params.push(status); }
     if (grade) { where.push('year_grade = ?'); params.push(grade); }

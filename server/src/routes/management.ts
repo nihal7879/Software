@@ -4,6 +4,7 @@ import { requireAuth, requireRole } from '../middleware/auth';
 import { wrap } from '../middleware/error';
 import { CREDITED_EXPR, CONSUMED_EXPR, PENDING_EXPR, LAST_LECTURE_EXPR, deriveHours } from '../utils/hoursSummary';
 import { formNoOrder } from '../utils/formNo';
+import { studentPhoneClause } from '../utils/phone';
 
 const router = Router();
 // Admin only. It listed every family's fees to any teacher who asked, and no
@@ -29,9 +30,15 @@ router.get(
     // Active / Inactive, alongside Trial / Enrolled — the two combine.
     const status = ['Active', 'Inactive'].includes(String(req.query.status)) ? String(req.query.status) : '';
     const statusSql = status ? ' AND s.status = ?' : '';
-    const searchSql = (search ? ' AND (s.full_name LIKE ? OR s.form_no LIKE ?)' : '') + typeSql + statusSql;
+    // A number in the box is a number search: every mobile on the record is
+    // reduced to its national digits and so is what was typed, because the
+    // same number is stored six different ways here. See utils/phone.
+    const phone = studentPhoneClause(search, 's.');
+    const searchSql =
+      (search ? ` AND (s.full_name LIKE ? OR s.form_no LIKE ?${phone ? ` OR ${phone.sql}` : ''})` : '')
+      + typeSql + statusSql;
     const searchParams = [
-      ...(search ? [`%${search}%`, `%${search}%`] : []),
+      ...(search ? [`%${search}%`, `%${search}%`, ...(phone ? phone.params : [])] : []),
       ...(studentType ? [studentType] : []),
       ...(status ? [status] : []),
     ];

@@ -99,7 +99,7 @@ export default function StudentsList() {
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <input className="input max-w-xs" placeholder="Search name / form no / email…"
+        <input className="input max-w-xs" placeholder="Search name, form no, email or mobile…"
           value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
         <select className="input max-w-[180px]" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
           <option value="">All statuses</option>
